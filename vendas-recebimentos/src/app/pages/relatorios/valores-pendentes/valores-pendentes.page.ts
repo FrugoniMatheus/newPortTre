@@ -7,13 +7,13 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 
 import {
   RelatorioService,
   ValoresPendentesResult,
 } from '../../../core/services/relatorio.service';
+import { UiService } from '../../../core/services/ui.service';
 
 @Component({
   selector: 'app-valores-pendentes',
@@ -32,7 +32,7 @@ import {
 })
 export class ValoresPendentesPage implements OnInit {
   private readonly relatorioService = inject(RelatorioService);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   resultado: ValoresPendentesResult | null = null;
   carregando = false;
@@ -45,25 +45,13 @@ export class ValoresPendentesPage implements OnInit {
     this.carregando = true;
 
     try {
-      this.resultado = await this.relatorioService.getValoresPendentes();
+      await this.uiService.runWithLoading(async () => {
+        this.resultado = await this.relatorioService.getValoresPendentes();
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar relatório.', 'danger');
+      await this.uiService.showToast('Erro ao carregar relatório.', 'danger');
     } finally {
       this.carregando = false;
     }
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

@@ -9,13 +9,14 @@ import {
   IonList,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 
 import {
   ProdutoFaltanteItem,
   RelatorioService,
 } from '../../../core/services/relatorio.service';
+import { UiService } from '../../../core/services/ui.service';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-produtos-faltantes',
@@ -23,6 +24,7 @@ import {
   styleUrls: ['./produtos-faltantes.page.scss'],
   standalone: true,
   imports: [
+    EmptyStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -36,7 +38,7 @@ import {
 })
 export class ProdutosFaltantesPage implements OnInit {
   private readonly relatorioService = inject(RelatorioService);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   itens: ProdutoFaltanteItem[] = [];
   carregando = false;
@@ -49,25 +51,13 @@ export class ProdutosFaltantesPage implements OnInit {
     this.carregando = true;
 
     try {
-      this.itens = await this.relatorioService.getProdutosFaltantes();
+      await this.uiService.runWithLoading(async () => {
+        this.itens = await this.relatorioService.getProdutosFaltantes();
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar relatório.', 'danger');
+      await this.uiService.showToast('Erro ao carregar relatório.', 'danger');
     } finally {
       this.carregando = false;
     }
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

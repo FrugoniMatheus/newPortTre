@@ -3,7 +3,6 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
-  AlertController,
   IonBackButton,
   IonBadge,
   IonButton,
@@ -20,7 +19,6 @@ import {
   IonSearchbar,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { addOutline, banOutline } from 'ionicons/icons';
@@ -28,6 +26,8 @@ import { addOutline, banOutline } from 'ionicons/icons';
 import { SituacaoRegistro } from '../../../core/enums/situacao-registro.enum';
 import { Produto } from '../../../core/models/produto.model';
 import { ProdutoService } from '../../../core/services/produto.service';
+import { UiService } from '../../../core/services/ui.service';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 
 addIcons({ addOutline, banOutline });
 
@@ -40,6 +40,7 @@ addIcons({ addOutline, banOutline });
     DecimalPipe,
     FormsModule,
     RouterLink,
+    EmptyStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -61,8 +62,7 @@ addIcons({ addOutline, banOutline });
 export class ProdutoListPage implements OnInit {
   private readonly produtoService = inject(ProdutoService);
   private readonly router = inject(Router);
-  private readonly alertController = inject(AlertController);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   produtos: Produto[] = [];
   termoBusca = '';
@@ -78,9 +78,11 @@ export class ProdutoListPage implements OnInit {
     this.carregando = true;
 
     try {
-      this.produtos = await this.produtoService.search(this.termoBusca);
+      await this.uiService.runWithLoading(async () => {
+        this.produtos = await this.produtoService.search(this.termoBusca);
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar produtos.', 'danger');
+      await this.uiService.showToast('Erro ao carregar produtos.', 'danger');
     } finally {
       this.carregando = false;
     }
@@ -105,22 +107,16 @@ export class ProdutoListPage implements OnInit {
       return;
     }
 
-    const alert = await this.alertController.create({
-      header: 'Inativar produto',
-      message: `Deseja inativar o produto "${produto.nome}"?`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Inativar',
-          role: 'destructive',
-          handler: () => {
-            void this.inativar(produto);
-          },
-        },
-      ],
-    });
+    const confirmado = await this.uiService.confirmar(
+      'Inativar produto',
+      `Deseja inativar o produto "${produto.nome}"?`,
+      'Inativar',
+      true
+    );
 
-    await alert.present();
+    if (confirmado) {
+      await this.inativar(produto);
+    }
   }
 
   private async inativar(produto: Produto): Promise<void> {
@@ -130,24 +126,10 @@ export class ProdutoListPage implements OnInit {
 
     try {
       await this.produtoService.inativar(produto.id);
-      await this.exibirToast('Produto inativado com sucesso.', 'success');
+      await this.uiService.showToast('Produto inativado com sucesso.', 'success');
       await this.carregarProdutos();
     } catch {
-      await this.exibirToast('Erro ao inativar produto.', 'danger');
+      await this.uiService.showToast('Erro ao inativar produto.', 'danger');
     }
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

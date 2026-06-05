@@ -14,7 +14,6 @@ import {
   IonSelectOption,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 
 import { RecebimentoSituacao } from '../../../core/enums/recebimento-situacao.enum';
@@ -22,6 +21,8 @@ import {
   ContaReceberItem,
   RelatorioService,
 } from '../../../core/services/relatorio.service';
+import { UiService } from '../../../core/services/ui.service';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-contas-receber',
@@ -31,6 +32,7 @@ import {
   imports: [
     FormsModule,
     CurrencyPipe,
+    EmptyStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -47,7 +49,7 @@ import {
 })
 export class ContasReceberPage implements OnInit {
   private readonly relatorioService = inject(RelatorioService);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   itens: ContaReceberItem[] = [];
   filtroSituacao = '';
@@ -63,13 +65,15 @@ export class ContasReceberPage implements OnInit {
     this.carregando = true;
 
     try {
-      const filtro = this.filtroSituacao
-        ? (this.filtroSituacao as RecebimentoSituacao)
-        : undefined;
+      await this.uiService.runWithLoading(async () => {
+        const filtro = this.filtroSituacao
+          ? (this.filtroSituacao as RecebimentoSituacao)
+          : undefined;
 
-      this.itens = await this.relatorioService.getContasReceber(filtro);
+        this.itens = await this.relatorioService.getContasReceber(filtro);
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar relatório.', 'danger');
+      await this.uiService.showToast('Erro ao carregar relatório.', 'danger');
     } finally {
       this.carregando = false;
     }
@@ -90,19 +94,5 @@ export class ContasReceberPage implements OnInit {
       default:
         return 'medium';
     }
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

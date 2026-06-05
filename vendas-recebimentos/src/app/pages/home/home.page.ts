@@ -33,6 +33,7 @@ import { MENU_PRINCIPAL } from '../../core/constants/menu.constants';
 import { MenuItem } from '../../core/models/menu-item.model';
 import { Usuario } from '../../core/models/usuario.model';
 import { AuthService } from '../../core/services/auth.service';
+import { UiService } from '../../core/services/ui.service';
 
 addIcons({
   peopleOutline,
@@ -70,6 +71,7 @@ addIcons({
 })
 export class HomePage implements ViewWillEnter {
   private readonly authService = inject(AuthService);
+  private readonly uiService = inject(UiService);
 
   usuarioLogado: Usuario | null = null;
   readonly itensMenu: MenuItem[] = MENU_PRINCIPAL;
@@ -78,8 +80,17 @@ export class HomePage implements ViewWillEnter {
     this.atualizarUsuarioLogado();
   }
 
-  sair(): void {
-    void this.authService.logout();
+  async sair(): Promise<void> {
+    const confirmado = await this.uiService.confirmar(
+      'Encerrar sessão',
+      'Deseja sair do sistema?',
+      'Sair',
+      true
+    );
+
+    if (confirmado) {
+      await this.authService.logout();
+    }
   }
 
   private atualizarUsuarioLogado(): void {

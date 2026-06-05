@@ -80,6 +80,21 @@ export class AuthService {
     return this.usuarioSubject.value;
   }
 
+  async validateSession(): Promise<boolean> {
+    const usuario = this.getUsuarioLogado();
+
+    if (!usuario?.id) {
+      return false;
+    }
+
+    const rows = await this.databaseService.select<{ id: number }>(
+      `SELECT id FROM usuarios WHERE id = ? AND situacao = ?`,
+      [usuario.id, SituacaoRegistro.ATIVO]
+    );
+
+    return rows.length > 0;
+  }
+
   private clearSession(): void {
     this.setUsuarioLogado(null);
     localStorage.removeItem(SESSION_STORAGE_KEY);

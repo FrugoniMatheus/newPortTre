@@ -15,14 +15,15 @@ import {
   IonList,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { addOutline } from 'ionicons/icons';
 
 import { VendaStatus } from '../../../core/enums/venda-status.enum';
 import { Venda } from '../../../core/models/venda.model';
+import { UiService } from '../../../core/services/ui.service';
 import { VendaService } from '../../../core/services/venda.service';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 
 addIcons({ addOutline });
 
@@ -34,6 +35,7 @@ addIcons({ addOutline });
   imports: [
     RouterLink,
     CurrencyPipe,
+    EmptyStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -52,7 +54,7 @@ addIcons({ addOutline });
 export class VendaListPage implements OnInit {
   private readonly vendaService = inject(VendaService);
   private readonly router = inject(Router);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   vendas: Venda[] = [];
   carregando = false;
@@ -67,9 +69,11 @@ export class VendaListPage implements OnInit {
     this.carregando = true;
 
     try {
-      this.vendas = await this.vendaService.getAll();
+      await this.uiService.runWithLoading(async () => {
+        this.vendas = await this.vendaService.getAll();
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar vendas.', 'danger');
+      await this.uiService.showToast('Erro ao carregar vendas.', 'danger');
     } finally {
       this.carregando = false;
     }
@@ -94,19 +98,5 @@ export class VendaListPage implements OnInit {
       default:
         return 'medium';
     }
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

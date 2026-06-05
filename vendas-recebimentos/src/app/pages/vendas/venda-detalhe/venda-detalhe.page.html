@@ -8,9 +8,7 @@
 </ion-header>
 
 <ion-content>
-  @if (carregando) {
-    <p class="status-message">Carregando...</p>
-  } @else if (venda) {
+  @if (!carregando && venda) {
     <ion-list>
       <ion-item lines="none">
         <ion-label>
@@ -23,11 +21,19 @@
         </ion-badge>
       </ion-item>
 
-      @if (recebimento) {
-        <ion-item lines="none">
+      @if (recebimento?.id) {
+        <ion-item
+          button
+          detail="true"
+          lines="none"
+          [routerLink]="['/recebimentos', recebimento!.id]">
           <ion-label>
-            <p>Recebimento: {{ recebimento.situacao }}</p>
-            <p>Valor: {{ recebimento.valor | currency: 'BRL' }}</p>
+            <h2>Recebimento</h2>
+            <p>Situação: {{ recebimento!.situacao }}</p>
+            <p>Valor: {{ recebimento!.valor | currency: 'BRL' }}</p>
+            @if (recebimento!.situacao === recebimentoSituacao.PENDENTE) {
+              <p>Toque para registrar o pagamento</p>
+            }
           </ion-label>
         </ion-item>
       }
@@ -38,7 +44,7 @@
     </div>
 
     @if (!venda.itens || venda.itens.length === 0) {
-      <p class="status-message">Nenhum item na venda.</p>
+      <app-empty-state mensagem="Nenhum item na venda."></app-empty-state>
     } @else {
       <ion-list>
         @for (item of venda.itens; track item.id) {

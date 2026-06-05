@@ -2,7 +2,6 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
-  AlertController,
   IonBackButton,
   IonBadge,
   IonButton,
@@ -18,7 +17,6 @@ import {
   IonSearchbar,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { addOutline, banOutline } from 'ionicons/icons';
@@ -26,6 +24,8 @@ import { addOutline, banOutline } from 'ionicons/icons';
 import { SituacaoRegistro } from '../../../core/enums/situacao-registro.enum';
 import { Cliente } from '../../../core/models/cliente.model';
 import { ClienteService } from '../../../core/services/cliente.service';
+import { UiService } from '../../../core/services/ui.service';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 
 addIcons({ addOutline, banOutline });
 
@@ -37,6 +37,7 @@ addIcons({ addOutline, banOutline });
   imports: [
     FormsModule,
     RouterLink,
+    EmptyStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -57,8 +58,7 @@ addIcons({ addOutline, banOutline });
 export class ClienteListPage implements OnInit {
   private readonly clienteService = inject(ClienteService);
   private readonly router = inject(Router);
-  private readonly alertController = inject(AlertController);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   clientes: Cliente[] = [];
   termoBusca = '';
@@ -74,9 +74,11 @@ export class ClienteListPage implements OnInit {
     this.carregando = true;
 
     try {
-      this.clientes = await this.clienteService.search(this.termoBusca);
+      await this.uiService.runWithLoading(async () => {
+        this.clientes = await this.clienteService.search(this.termoBusca);
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar clientes.', 'danger');
+      await this.uiService.showToast('Erro ao carregar clientes.', 'danger');
     } finally {
       this.carregando = false;
     }
@@ -97,22 +99,16 @@ export class ClienteListPage implements OnInit {
       return;
     }
 
-    const alert = await this.alertController.create({
-      header: 'Inativar cliente',
-      message: `Deseja inativar o cliente "${cliente.nome}"?`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Inativar',
-          role: 'destructive',
-          handler: () => {
-            void this.inativar(cliente);
-          },
-        },
-      ],
-    });
+    const confirmado = await this.uiService.confirmar(
+      'Inativar cliente',
+      `Deseja inativar o cliente "${cliente.nome}"?`,
+      'Inativar',
+      true
+    );
 
-    await alert.present();
+    if (confirmado) {
+      await this.inativar(cliente);
+    }
   }
 
   private async inativar(cliente: Cliente): Promise<void> {
@@ -122,24 +118,10 @@ export class ClienteListPage implements OnInit {
 
     try {
       await this.clienteService.inativar(cliente.id);
-      await this.exibirToast('Cliente inativado com sucesso.', 'success');
+      await this.uiService.showToast('Cliente inativado com sucesso.', 'success');
       await this.carregarClientes();
     } catch {
-      await this.exibirToast('Erro ao inativar cliente.', 'danger');
+      await this.uiService.showToast('Erro ao inativar cliente.', 'danger');
     }
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

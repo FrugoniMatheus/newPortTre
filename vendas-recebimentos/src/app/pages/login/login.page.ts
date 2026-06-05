@@ -12,10 +12,10 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 
 import { AuthService } from '../../core/services/auth.service';
+import { UiService } from '../../core/services/ui.service';
 
 @Component({
   selector: 'app-login',
@@ -48,7 +48,7 @@ export class LoginPage {
   constructor(
     private readonly authService: AuthService,
     private readonly router: Router,
-    private readonly toastController: ToastController
+    private readonly uiService: UiService
   ) {}
 
   async entrar(form: NgForm): Promise<void> {
@@ -60,9 +60,8 @@ export class LoginPage {
     this.carregando = true;
 
     try {
-      const autenticado = await this.authService.login(
-        this.credenciais.usuario,
-        this.credenciais.senha
+      const autenticado = await this.uiService.runWithLoading(async () =>
+        this.authService.login(this.credenciais.usuario, this.credenciais.senha)
       );
 
       if (autenticado) {
@@ -72,23 +71,12 @@ export class LoginPage {
 
       this.mensagemErro =
         'Usuário ou senha inválidos, ou usuário inativo.';
-      await this.exibirToast(this.mensagemErro);
+      await this.uiService.showToast(this.mensagemErro, 'danger');
     } catch {
       this.mensagemErro = 'Não foi possível realizar o login. Tente novamente.';
-      await this.exibirToast(this.mensagemErro);
+      await this.uiService.showToast(this.mensagemErro, 'danger');
     } finally {
       this.carregando = false;
     }
-  }
-
-  private async exibirToast(mensagem: string): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 3000,
-      color: 'danger',
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

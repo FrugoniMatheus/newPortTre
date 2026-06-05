@@ -24,11 +24,12 @@
 </ion-header>
 
 <ion-content>
-  @if (carregando) {
-    <p class="status-message">Carregando...</p>
-  } @else if (recebimentos.length === 0) {
-    <p class="status-message">Nenhum recebimento encontrado.</p>
-  } @else {
+  @if (!carregando && recebimentos.length === 0) {
+    <app-empty-state
+      mensagem="Nenhum recebimento encontrado."
+      icone="cash-outline">
+    </app-empty-state>
+  } @else if (!carregando) {
     <ion-list>
       @for (recebimento of recebimentos; track recebimento.id) {
         <ion-item button detail="false" (click)="abrir(recebimento)">

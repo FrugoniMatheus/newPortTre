@@ -13,13 +13,13 @@ import {
   IonList,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 
 import {
   RelatorioService,
   VendasMesResult,
 } from '../../../core/services/relatorio.service';
+import { UiService } from '../../../core/services/ui.service';
 
 @Component({
   selector: 'app-vendas-mes',
@@ -44,7 +44,7 @@ import {
 })
 export class VendasMesPage implements OnInit {
   private readonly relatorioService = inject(RelatorioService);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   mes = new Date().getMonth() + 1;
   ano = new Date().getFullYear();
@@ -63,28 +63,16 @@ export class VendasMesPage implements OnInit {
     this.carregando = true;
 
     try {
-      this.resultado = await this.relatorioService.getVendasMes(
-        Number(this.mes),
-        Number(this.ano)
-      );
+      await this.uiService.runWithLoading(async () => {
+        this.resultado = await this.relatorioService.getVendasMes(
+          Number(this.mes),
+          Number(this.ano)
+        );
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar relatório.', 'danger');
+      await this.uiService.showToast('Erro ao carregar relatório.', 'danger');
     } finally {
       this.carregando = false;
     }
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

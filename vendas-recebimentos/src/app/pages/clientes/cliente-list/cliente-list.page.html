@@ -16,11 +16,12 @@
 </ion-header>
 
 <ion-content>
-  @if (carregando) {
-    <p class="status-message">Carregando...</p>
-  } @else if (clientes.length === 0) {
-    <p class="status-message">Nenhum cliente encontrado.</p>
-  } @else {
+  @if (!carregando && clientes.length === 0) {
+    <app-empty-state
+      mensagem="Nenhum cliente encontrado."
+      icone="person-outline">
+    </app-empty-state>
+  } @else if (!carregando) {
     <ion-list>
       @for (cliente of clientes; track cliente.id) {
         <ion-item button detail="false" (click)="editar(cliente)">

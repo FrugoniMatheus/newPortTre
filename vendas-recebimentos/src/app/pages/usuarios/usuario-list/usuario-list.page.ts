@@ -2,7 +2,6 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
-  AlertController,
   IonBackButton,
   IonBadge,
   IonButton,
@@ -15,18 +14,18 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonNote,
   IonSearchbar,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { addOutline, banOutline } from 'ionicons/icons';
 
 import { SituacaoRegistro } from '../../../core/enums/situacao-registro.enum';
 import { Usuario } from '../../../core/models/usuario.model';
+import { UiService } from '../../../core/services/ui.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 
 addIcons({ addOutline, banOutline });
 
@@ -38,6 +37,7 @@ addIcons({ addOutline, banOutline });
   imports: [
     FormsModule,
     RouterLink,
+    EmptyStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -58,8 +58,7 @@ addIcons({ addOutline, banOutline });
 export class UsuarioListPage implements OnInit {
   private readonly usuarioService = inject(UsuarioService);
   private readonly router = inject(Router);
-  private readonly alertController = inject(AlertController);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   usuarios: Usuario[] = [];
   termoBusca = '';
@@ -75,9 +74,11 @@ export class UsuarioListPage implements OnInit {
     this.carregando = true;
 
     try {
-      this.usuarios = await this.usuarioService.search(this.termoBusca);
+      await this.uiService.runWithLoading(async () => {
+        this.usuarios = await this.usuarioService.search(this.termoBusca);
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar usuários.', 'danger');
+      await this.uiService.showToast('Erro ao carregar usuários.', 'danger');
     } finally {
       this.carregando = false;
     }
@@ -98,22 +99,16 @@ export class UsuarioListPage implements OnInit {
       return;
     }
 
-    const alert = await this.alertController.create({
-      header: 'Inativar usuário',
-      message: `Deseja inativar o usuário "${usuario.nome}"?`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Inativar',
-          role: 'destructive',
-          handler: () => {
-            void this.inativar(usuario);
-          },
-        },
-      ],
-    });
+    const confirmado = await this.uiService.confirmar(
+      'Inativar usuário',
+      `Deseja inativar o usuário "${usuario.nome}"?`,
+      'Inativar',
+      true
+    );
 
-    await alert.present();
+    if (confirmado) {
+      await this.inativar(usuario);
+    }
   }
 
   private async inativar(usuario: Usuario): Promise<void> {
@@ -123,24 +118,10 @@ export class UsuarioListPage implements OnInit {
 
     try {
       await this.usuarioService.inativar(usuario.id);
-      await this.exibirToast('Usuário inativado com sucesso.', 'success');
+      await this.uiService.showToast('Usuário inativado com sucesso.', 'success');
       await this.carregarUsuarios();
     } catch {
-      await this.exibirToast('Erro ao inativar usuário.', 'danger');
+      await this.uiService.showToast('Erro ao inativar usuário.', 'danger');
     }
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

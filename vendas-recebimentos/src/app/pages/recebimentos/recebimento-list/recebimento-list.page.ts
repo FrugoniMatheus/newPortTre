@@ -15,12 +15,13 @@ import {
   IonSelectOption,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 
 import { RecebimentoSituacao } from '../../../core/enums/recebimento-situacao.enum';
 import { Recebimento } from '../../../core/models/recebimento.model';
 import { RecebimentoService } from '../../../core/services/recebimento.service';
+import { UiService } from '../../../core/services/ui.service';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-recebimento-list',
@@ -30,6 +31,7 @@ import { RecebimentoService } from '../../../core/services/recebimento.service';
   imports: [
     FormsModule,
     CurrencyPipe,
+    EmptyStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -47,7 +49,7 @@ import { RecebimentoService } from '../../../core/services/recebimento.service';
 export class RecebimentoListPage implements OnInit {
   private readonly recebimentoService = inject(RecebimentoService);
   private readonly router = inject(Router);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   recebimentos: Recebimento[] = [];
   filtroSituacao = '';
@@ -63,13 +65,15 @@ export class RecebimentoListPage implements OnInit {
     this.carregando = true;
 
     try {
-      const filtro = this.filtroSituacao
-        ? { situacao: this.filtroSituacao as RecebimentoSituacao }
-        : undefined;
+      await this.uiService.runWithLoading(async () => {
+        const filtro = this.filtroSituacao
+          ? { situacao: this.filtroSituacao as RecebimentoSituacao }
+          : undefined;
 
-      this.recebimentos = await this.recebimentoService.getAll(filtro);
+        this.recebimentos = await this.recebimentoService.getAll(filtro);
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar recebimentos.', 'danger');
+      await this.uiService.showToast('Erro ao carregar recebimentos.', 'danger');
     } finally {
       this.carregando = false;
     }
@@ -98,19 +102,5 @@ export class RecebimentoListPage implements OnInit {
       default:
         return 'medium';
     }
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }

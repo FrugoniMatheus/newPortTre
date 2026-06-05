@@ -11,7 +11,6 @@ import {
   IonList,
   IonTitle,
   IonToolbar,
-  ToastController,
 } from '@ionic/angular/standalone';
 
 import { VendaStatus } from '../../../core/enums/venda-status.enum';
@@ -19,6 +18,8 @@ import {
   RelatorioService,
   VendaNaoConcluidaItem,
 } from '../../../core/services/relatorio.service';
+import { UiService } from '../../../core/services/ui.service';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-vendas-nao-concluidas',
@@ -27,6 +28,7 @@ import {
   standalone: true,
   imports: [
     CurrencyPipe,
+    EmptyStateComponent,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -41,7 +43,7 @@ import {
 })
 export class VendasNaoConcluidasPage implements OnInit {
   private readonly relatorioService = inject(RelatorioService);
-  private readonly toastController = inject(ToastController);
+  private readonly uiService = inject(UiService);
 
   itens: VendaNaoConcluidaItem[] = [];
   carregando = false;
@@ -54,9 +56,11 @@ export class VendasNaoConcluidasPage implements OnInit {
     this.carregando = true;
 
     try {
-      this.itens = await this.relatorioService.getVendasNaoConcluidas();
+      await this.uiService.runWithLoading(async () => {
+        this.itens = await this.relatorioService.getVendasNaoConcluidas();
+      });
     } catch {
-      await this.exibirToast('Erro ao carregar relatório.', 'danger');
+      await this.uiService.showToast('Erro ao carregar relatório.', 'danger');
     } finally {
       this.carregando = false;
     }
@@ -64,19 +68,5 @@ export class VendasNaoConcluidasPage implements OnInit {
 
   corStatus(status: VendaStatus): string {
     return status === VendaStatus.ABERTA ? 'warning' : 'medium';
-  }
-
-  private async exibirToast(
-    mensagem: string,
-    color: 'success' | 'danger'
-  ): Promise<void> {
-    const toast = await this.toastController.create({
-      message: mensagem,
-      duration: 2500,
-      color,
-      position: 'top',
-    });
-
-    await toast.present();
   }
 }
