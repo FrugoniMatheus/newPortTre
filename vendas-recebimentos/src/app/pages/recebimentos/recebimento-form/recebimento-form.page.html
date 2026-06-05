@@ -1,0 +1,103 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/recebimentos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Recebimento</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else if (recebimento) {
+    <ion-list>
+      <ion-item lines="none">
+        <ion-label>
+          <h2>Cliente</h2>
+          <p>{{ recebimento.cliente?.nome }}</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-label>
+          <h2>Venda</h2>
+          <p>#{{ recebimento.vendaId }} — {{ recebimento.venda?.status }}</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-label>
+          <h2>Valor</h2>
+          <p>{{ recebimento.valor | currency: 'BRL' }}</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-label>
+          <h2>Situação</h2>
+          <p>{{ recebimento.situacao }}</p>
+        </ion-label>
+      </ion-item>
+
+      @if (recebimento.dataRecebimento) {
+        <ion-item lines="none">
+          <ion-label>
+            <h2>Data do recebimento</h2>
+            <p>{{ recebimento.dataRecebimento }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+
+    @if (!cancelado) {
+      <form #form="ngForm" (ngSubmit)="pendente ? registrarRecebimento(form) : salvarFormaPagamento(form)">
+        <ion-list>
+          <ion-item>
+            <ion-label position="stacked">Forma de pagamento *</ion-label>
+            <ion-select
+              name="formaPagamento"
+              [(ngModel)]="formaPagamento"
+              required
+              interface="popover">
+              @for (forma of formasPagamento; track forma) {
+                <ion-select-option [value]="forma">{{ forma }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+        </ion-list>
+
+        @if (pendente) {
+          <ion-button
+            type="submit"
+            expand="block"
+            class="ion-margin-top"
+            [disabled]="form.invalid || salvando">
+            {{ salvando ? 'Registrando...' : 'Registrar recebimento' }}
+          </ion-button>
+        }
+
+        @if (recebido) {
+          <ion-button
+            type="submit"
+            expand="block"
+            class="ion-margin-top"
+            [disabled]="form.invalid || salvando">
+            {{ salvando ? 'Salvando...' : 'Salvar forma de pagamento' }}
+          </ion-button>
+        }
+      </form>
+    }
+
+    @if (podeExcluir) {
+      <ion-button
+        expand="block"
+        color="danger"
+        fill="outline"
+        class="ion-margin-top"
+        (click)="confirmarExclusao()">
+        Excluir recebimento
+      </ion-button>
+    }
+  }
+</ion-content>

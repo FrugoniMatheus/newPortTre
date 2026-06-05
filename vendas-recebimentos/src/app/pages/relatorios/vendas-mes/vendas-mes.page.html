@@ -1,0 +1,58 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/relatorios"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Vendas do Mês</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form #form="ngForm" (ngSubmit)="consultar(form)">
+    <ion-list>
+      <ion-item>
+        <ion-label position="stacked">Mês *</ion-label>
+        <ion-input
+          name="mes"
+          type="number"
+          min="1"
+          max="12"
+          [(ngModel)]="mes"
+          required>
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Ano *</ion-label>
+        <ion-input
+          name="ano"
+          type="number"
+          min="2000"
+          max="2100"
+          [(ngModel)]="ano"
+          required>
+        </ion-input>
+      </ion-item>
+    </ion-list>
+
+    <ion-button
+      type="submit"
+      expand="block"
+      class="ion-margin-top"
+      [disabled]="form.invalid || carregando">
+      {{ carregando ? 'Consultando...' : 'Consultar' }}
+    </ion-button>
+  </form>
+
+  @if (resultado && !carregando) {
+    <div class="resumo-card ion-margin-top">
+      <h3>Quantidade de vendas</h3>
+      <p>{{ resultado.quantidadeVendas }}</p>
+    </div>
+
+    <div class="resumo-card">
+      <h3>Valor total vendido</h3>
+      <p>{{ resultado.valorTotal | currency: 'BRL' }}</p>
+    </div>
+  }
+</ion-content>

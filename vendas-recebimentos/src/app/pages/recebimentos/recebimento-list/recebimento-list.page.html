@@ -1,0 +1,53 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Recebimentos</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-item lines="none">
+      <ion-label>Situação</ion-label>
+      <ion-select
+        name="filtroSituacao"
+        [(ngModel)]="filtroSituacao"
+        (ionChange)="onFiltroChange()"
+        interface="popover"
+        placeholder="Todos">
+        <ion-select-option value="">Todos</ion-select-option>
+        @for (situacao of situacoes; track situacao) {
+          <ion-select-option [value]="situacao">{{ situacao }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else if (recebimentos.length === 0) {
+    <p class="status-message">Nenhum recebimento encontrado.</p>
+  } @else {
+    <ion-list>
+      @for (recebimento of recebimentos; track recebimento.id) {
+        <ion-item button detail="false" (click)="abrir(recebimento)">
+          <ion-label>
+            <h2>{{ recebimento.cliente?.nome ?? 'Cliente' }} — Venda #{{ recebimento.vendaId }}</h2>
+            <p>Valor: {{ recebimento.valor | currency: 'BRL' }}</p>
+            @if (recebimento.formaPagamento) {
+              <p>Pagamento: {{ recebimento.formaPagamento }}</p>
+            }
+            @if (recebimento.dataRecebimento) {
+              <p>Recebido em: {{ recebimento.dataRecebimento }}</p>
+            }
+          </ion-label>
+
+          <ion-badge slot="end" [color]="corSituacao(recebimento.situacao)">
+            {{ recebimento.situacao }}
+          </ion-badge>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>

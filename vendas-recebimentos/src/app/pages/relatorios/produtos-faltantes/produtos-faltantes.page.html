@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/relatorios"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Produtos Faltantes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else if (itens.length === 0) {
+    <p class="status-message">Nenhum produto abaixo do estoque mínimo.</p>
+  } @else {
+    <ion-list>
+      @for (item of itens; track item.id) {
+        <ion-item>
+          <ion-label>
+            <h2>{{ item.nome }}</h2>
+            <p>Estoque atual: {{ item.quantidadeEstoque }}</p>
+            <p>Estoque mínimo: {{ item.estoqueMinimo }}</p>
+            <p>Reposição necessária: {{ item.quantidadeReposicao }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>

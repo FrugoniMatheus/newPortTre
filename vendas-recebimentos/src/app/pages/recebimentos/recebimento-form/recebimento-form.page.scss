@@ -1,0 +1,17 @@
+.status-message {
+  text-align: center;
+  color: var(--ion-color-medium);
+  margin-top: 2rem;
+}
+
+ion-item h2 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ion-color-medium);
+  margin-bottom: 0.25rem;
+}
+
+ion-item p {
+  font-size: 1rem;
+  color: var(--ion-color-dark);
+}

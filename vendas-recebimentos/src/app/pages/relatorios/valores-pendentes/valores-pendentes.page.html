@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/relatorios"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Valores Pendentes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else if (resultado) {
+    <div class="resumo-card">
+      <h3>Total pendente</h3>
+      <p>{{ resultado.totalPendente | currency: 'BRL' }}</p>
+    </div>
+
+    <div class="resumo-card">
+      <h3>Total recebido</h3>
+      <p>{{ resultado.totalRecebido | currency: 'BRL' }}</p>
+    </div>
+
+    <div class="resumo-card">
+      <h3>Saldo em aberto</h3>
+      <p>{{ resultado.saldoAberto | currency: 'BRL' }}</p>
+    </div>
+  }
+</ion-content>

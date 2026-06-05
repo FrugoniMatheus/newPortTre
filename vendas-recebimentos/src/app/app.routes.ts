@@ -3,9 +3,6 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { loginGuard } from './core/guards/login.guard';
 
-const placeholder = () =>
-  import('./pages/placeholder/placeholder.page').then((m) => m.PlaceholderPage);
-
 export const routes: Routes = [
   {
     path: '',
@@ -133,63 +130,80 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
 
-  // ── Recebimentos (Fase 8) ─────────────────────────────────────
+  // ── Recebimentos ──────────────────────────────────────────────
   {
     path: 'recebimentos/:id',
-    loadComponent: placeholder,
+    loadComponent: () =>
+      import('./pages/recebimentos/recebimento-form/recebimento-form.page').then(
+        (m) => m.RecebimentoFormPage
+      ),
     canActivate: [authGuard],
-    data: { titulo: 'Recebimento', descricao: 'Registro de recebimentos — Fase 8.' },
   },
   {
     path: 'recebimentos',
-    loadComponent: placeholder,
+    loadComponent: () =>
+      import('./pages/recebimentos/recebimento-list/recebimento-list.page').then(
+        (m) => m.RecebimentoListPage
+      ),
     canActivate: [authGuard],
-    data: { titulo: 'Recebimentos', descricao: 'Listagem de recebimentos — Fase 8.' },
   },
 
-  // ── Relatórios (Fase 9) ───────────────────────────────────────
-  // Rotas específicas antes da rota genérica /relatorios
+  // ── Relatórios ────────────────────────────────────────────────
   {
     path: 'relatorios/contas-receber',
-    loadComponent: placeholder,
+    loadComponent: () =>
+      import('./pages/relatorios/contas-receber/contas-receber.page').then(
+        (m) => m.ContasReceberPage
+      ),
     canActivate: [authGuard],
-    data: { titulo: 'Contas a Receber', descricao: 'Relatório — Fase 9.' },
   },
   {
     path: 'relatorios/vendas-nao-concluidas',
-    loadComponent: placeholder,
+    loadComponent: () =>
+      import('./pages/relatorios/vendas-nao-concluidas/vendas-nao-concluidas.page').then(
+        (m) => m.VendasNaoConcluidasPage
+      ),
     canActivate: [authGuard],
-    data: { titulo: 'Vendas Não Concluídas', descricao: 'Relatório — Fase 9.' },
   },
   {
     path: 'relatorios/vendas-mes',
-    loadComponent: placeholder,
+    loadComponent: () =>
+      import('./pages/relatorios/vendas-mes/vendas-mes.page').then(
+        (m) => m.VendasMesPage
+      ),
     canActivate: [authGuard],
-    data: { titulo: 'Vendas do Mês', descricao: 'Relatório — Fase 9.' },
   },
   {
     path: 'relatorios/valores-pendentes',
-    loadComponent: placeholder,
+    loadComponent: () =>
+      import('./pages/relatorios/valores-pendentes/valores-pendentes.page').then(
+        (m) => m.ValoresPendentesPage
+      ),
     canActivate: [authGuard],
-    data: { titulo: 'Valores Pendentes', descricao: 'Relatório — Fase 9.' },
   },
   {
     path: 'relatorios/produtos-faltantes',
-    loadComponent: placeholder,
+    loadComponent: () =>
+      import('./pages/relatorios/produtos-faltantes/produtos-faltantes.page').then(
+        (m) => m.ProdutosFaltantesPage
+      ),
     canActivate: [authGuard],
-    data: { titulo: 'Produtos Faltantes', descricao: 'Relatório — Fase 9.' },
   },
   {
     path: 'relatorios/produtos-proximos-fim',
-    loadComponent: placeholder,
+    loadComponent: () =>
+      import('./pages/relatorios/produtos-proximos-fim/produtos-proximos-fim.page').then(
+        (m) => m.ProdutosProximosFimPage
+      ),
     canActivate: [authGuard],
-    data: { titulo: 'Produtos Próximos do Fim', descricao: 'Relatório — Fase 9.' },
   },
   {
     path: 'relatorios',
-    loadComponent: placeholder,
+    loadComponent: () =>
+      import('./pages/relatorios/relatorio-menu/relatorio-menu.page').then(
+        (m) => m.RelatorioMenuPage
+      ),
     canActivate: [authGuard],
-    data: { titulo: 'Relatórios', descricao: 'Menu de relatórios — Fase 9.' },
   },
 
   // ── Fallback ──────────────────────────────────────────────────

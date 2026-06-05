@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/relatorios"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Contas a Receber</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-item lines="none">
+      <ion-label>Situação</ion-label>
+      <ion-select
+        name="filtroSituacao"
+        [(ngModel)]="filtroSituacao"
+        (ionChange)="onFiltroChange()"
+        interface="popover"
+        placeholder="Todos">
+        <ion-select-option value="">Todos</ion-select-option>
+        @for (situacao of situacoes; track situacao) {
+          <ion-select-option [value]="situacao">{{ situacao }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else if (itens.length === 0) {
+    <p class="status-message">Nenhum registro encontrado.</p>
+  } @else {
+    <ion-list>
+      @for (item of itens; track item.vendaId) {
+        <ion-item>
+          <ion-label>
+            <h2>{{ item.cliente }}</h2>
+            <p>Venda #{{ item.vendaId }}</p>
+            <p>Valor: {{ item.valor | currency: 'BRL' }}</p>
+            <p>Data: {{ item.data }}</p>
+          </ion-label>
+          <ion-badge slot="end" [color]="corSituacao(item.situacao)">
+            {{ item.situacao }}
+          </ion-badge>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>

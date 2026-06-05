@@ -1,0 +1,24 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Relatórios</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="intro">Selecione um relatório para visualizar.</p>
+
+  <ion-list lines="full">
+    @for (item of itens; track item.rota) {
+      <ion-item button detail="true" [routerLink]="item.rota">
+        <ion-icon slot="start" [name]="item.icone" aria-hidden="true"></ion-icon>
+        <ion-label>
+          <h3>{{ item.titulo }}</h3>
+          <ion-note>{{ item.descricao }}</ion-note>
+        </ion-label>
+      </ion-item>
+    }
+  </ion-list>
+</ion-content>
