@@ -1,0 +1,52 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Menu Principal</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="sair()" aria-label="Sair">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <section class="welcome">
+    <h2>Olá, {{ usuarioLogado?.nome }}</h2>
+    <p>Usuário: <strong>{{ usuarioLogado?.usuario }}</strong></p>
+    <p class="welcome-hint">Selecione um módulo para continuar.</p>
+  </section>
+
+  <ion-list lines="full" class="menu-list">
+    @for (item of itensMenu; track item.titulo) {
+      @if (item.subitens?.length) {
+        <ion-item-group>
+          <ion-item-divider>
+            <ion-label>{{ item.titulo }}</ion-label>
+          </ion-item-divider>
+
+          @for (subitem of item.subitens; track subitem.rota) {
+            <ion-item button detail="true" [routerLink]="subitem.rota">
+              <ion-icon slot="start" [name]="subitem.icone" aria-hidden="true"></ion-icon>
+              <ion-label>{{ subitem.titulo }}</ion-label>
+            </ion-item>
+          }
+        </ion-item-group>
+      } @else {
+        <ion-item button detail="true" [routerLink]="item.rota">
+          <ion-icon slot="start" [name]="item.icone" aria-hidden="true"></ion-icon>
+          <ion-label>
+            <h3>{{ item.titulo }}</h3>
+            @if (item.descricao) {
+              <ion-note>{{ item.descricao }}</ion-note>
+            }
+          </ion-label>
+        </ion-item>
+      }
+    }
+  </ion-list>
+
+  <ion-button expand="block" color="medium" class="logout-button" (click)="sair()">
+    <ion-icon slot="start" name="log-out-outline"></ion-icon>
+    Sair
+  </ion-button>
+</ion-content>

@@ -1,0 +1,34 @@
+.status-message {
+  text-align: center;
+  color: var(--ion-color-medium);
+  margin-top: 2rem;
+  padding: 0 1rem;
+}
+
+.secao-titulo {
+  padding: 0.75rem 1rem 0;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.input-quantidade {
+  max-width: 4.5rem;
+  text-align: center;
+}
+
+.botao-acao {
+  margin: 0.5rem 1rem;
+}
+
+ion-item h2 {
+  font-weight: 600;
+}
+
+ion-note {
+  font-size: 0.875rem;
+  align-self: center;
+}

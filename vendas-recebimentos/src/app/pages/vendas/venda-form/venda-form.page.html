@@ -1,0 +1,104 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/vendas"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nova Venda</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else {
+    <form #form="ngForm" (ngSubmit)="salvar(form)">
+      <ion-list>
+        <ion-item>
+          <ion-label position="stacked">Cliente *</ion-label>
+          <ion-select
+            name="clienteId"
+            [(ngModel)]="clienteId"
+            required
+            placeholder="Selecione o cliente"
+            interface="popover">
+            @for (cliente of clientes; track cliente.id) {
+              <ion-select-option [value]="cliente.id">
+                {{ cliente.nome }}
+              </ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      </ion-list>
+
+      <div class="secao-titulo">
+        <h3>Itens da venda</h3>
+        <ion-button fill="clear" size="small" type="button" (click)="adicionarItem()">
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          Adicionar item
+        </ion-button>
+      </div>
+
+      <ion-list>
+        @for (item of itens; track $index; let i = $index) {
+          <div class="item-venda">
+            <ion-item>
+              <ion-label position="stacked">Produto *</ion-label>
+              <ion-select
+                [name]="'produtoId' + i"
+                [(ngModel)]="item.produtoId"
+                required
+                placeholder="Selecione o produto"
+                interface="popover">
+                @for (produto of produtos; track produto.id) {
+                  <ion-select-option [value]="produto.id">
+                    {{ produto.nome }} — Estoque: {{ produto.quantidadeEstoque }}
+                  </ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Quantidade *</ion-label>
+              <ion-input
+                [name]="'quantidade' + i"
+                type="number"
+                min="1"
+                [(ngModel)]="item.quantidade"
+                required>
+              </ion-input>
+            </ion-item>
+
+            @if (obterProduto(item.produtoId); as produto) {
+              <p class="item-info">
+                Unitário: {{ produto.valor | currency: 'BRL' }} —
+                Subtotal: {{ calcularSubtotal(item) | currency: 'BRL' }}
+              </p>
+            }
+
+            <ion-button
+              fill="clear"
+              color="danger"
+              size="small"
+              type="button"
+              (click)="removerItem(i)">
+              <ion-icon slot="start" name="trash-outline"></ion-icon>
+              Remover
+            </ion-button>
+          </div>
+        }
+      </ion-list>
+
+      <div class="total-venda">
+        <strong>Total: {{ calcularTotal() | currency: 'BRL' }}</strong>
+      </div>
+
+      <ion-button
+        type="submit"
+        expand="block"
+        class="botao-salvar"
+        [disabled]="form.invalid || !formularioValido() || salvando">
+        {{ salvando ? 'Salvando...' : 'Criar venda' }}
+      </ion-button>
+    </form>
+  }
+</ion-content>

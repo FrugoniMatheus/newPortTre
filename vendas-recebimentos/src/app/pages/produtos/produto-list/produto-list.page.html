@@ -1,0 +1,59 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Produtos</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar por nome"
+      [(ngModel)]="termoBusca"
+      (ionInput)="onBuscaChange()"
+      debounce="300">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else if (produtos.length === 0) {
+    <p class="status-message">Nenhum produto encontrado.</p>
+  } @else {
+    <ion-list>
+      @for (produto of produtos; track produto.id) {
+        <ion-item button detail="false" (click)="editar(produto)">
+          <ion-label>
+            <h2>{{ produto.nome }}</h2>
+            <p>R$ {{ produto.valor | number:'1.2-2':'pt-BR' }}</p>
+            <ion-note [color]="estoqueBaixo(produto) ? 'danger' : undefined">
+              Estoque: {{ produto.quantidadeEstoque }} | Mínimo: {{ produto.estoqueMinimo }}
+            </ion-note>
+          </ion-label>
+
+          <ion-badge slot="end" [color]="produto.situacao === situacaoRegistro.ATIVO ? 'success' : 'medium'">
+            {{ produto.situacao }}
+          </ion-badge>
+
+          @if (produto.situacao === situacaoRegistro.ATIVO) {
+            <ion-button
+              slot="end"
+              fill="clear"
+              color="danger"
+              (click)="confirmarInativacao(produto, $event)"
+              aria-label="Inativar produto">
+              <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
+            </ion-button>
+          }
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/produtos/novo" aria-label="Novo produto">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

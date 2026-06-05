@@ -1,0 +1,52 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Login</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="login-container">
+    <h1>Vendas e Recebimentos</h1>
+    <p>Informe suas credenciais para acessar o sistema.</p>
+
+    <form #form="ngForm" (ngSubmit)="entrar(form)">
+      <ion-list>
+        <ion-item>
+          <ion-label position="stacked">Usuário *</ion-label>
+          <ion-input
+            name="usuario"
+            type="text"
+            [(ngModel)]="credenciais.usuario"
+            required
+            autocomplete="username">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Senha *</ion-label>
+          <ion-input
+            name="senha"
+            type="password"
+            [(ngModel)]="credenciais.senha"
+            required
+            autocomplete="current-password">
+          </ion-input>
+        </ion-item>
+      </ion-list>
+
+      @if (mensagemErro) {
+        <ion-text color="danger">
+          <p class="error-message">{{ mensagemErro }}</p>
+        </ion-text>
+      }
+
+      <ion-button
+        type="submit"
+        expand="block"
+        class="ion-margin-top"
+        [disabled]="form.invalid || carregando">
+        {{ carregando ? 'Entrando...' : 'Entrar' }}
+      </ion-button>
+    </form>
+  </div>
+</ion-content>

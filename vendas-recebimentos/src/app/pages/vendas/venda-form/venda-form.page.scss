@@ -1,0 +1,40 @@
+.status-message {
+  text-align: center;
+  color: var(--ion-color-medium);
+  margin-top: 2rem;
+  padding: 0 1rem;
+}
+
+.secao-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem 0;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.item-venda {
+  border-bottom: 1px solid var(--ion-color-light-shade);
+  padding-bottom: 0.5rem;
+}
+
+.item-info {
+  margin: 0 1rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--ion-color-medium);
+}
+
+.total-venda {
+  text-align: right;
+  padding: 1rem;
+  font-size: 1.125rem;
+}
+
+.botao-salvar {
+  margin: 0 1rem 2rem;
+}

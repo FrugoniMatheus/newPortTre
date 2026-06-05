@@ -1,0 +1,90 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/clientes"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ modoEdicao ? 'Editar Cliente' : 'Novo Cliente' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else {
+    <form #form="ngForm" (ngSubmit)="salvar(form)">
+      <ion-list>
+        <ion-item>
+          <ion-label position="stacked">Nome *</ion-label>
+          <ion-input
+            name="nome"
+            type="text"
+            [(ngModel)]="cliente.nome"
+            required
+            minlength="3">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">CPF/CNPJ</ion-label>
+          <ion-input
+            name="cpfCnpj"
+            type="text"
+            [(ngModel)]="cliente.cpfCnpj">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Telefone *</ion-label>
+          <ion-input
+            name="telefone"
+            type="tel"
+            [(ngModel)]="cliente.telefone"
+            required
+            minlength="8">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">E-mail</ion-label>
+          <ion-input
+            name="email"
+            type="email"
+            [(ngModel)]="cliente.email"
+            email>
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Endereço</ion-label>
+          <ion-textarea
+            name="endereco"
+            [(ngModel)]="cliente.endereco"
+            autoGrow="true"
+            rows="2">
+          </ion-textarea>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Situação *</ion-label>
+          <ion-select
+            name="situacao"
+            [(ngModel)]="cliente.situacao"
+            required
+            interface="popover">
+            @for (situacao of situacoes; track situacao) {
+              <ion-select-option [value]="situacao">{{ situacao }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      </ion-list>
+
+      <ion-button
+        type="submit"
+        expand="block"
+        class="ion-margin-top"
+        [disabled]="form.invalid || salvando">
+        {{ salvando ? 'Salvando...' : 'Salvar' }}
+      </ion-button>
+    </form>
+  }
+</ion-content>

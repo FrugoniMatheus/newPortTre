@@ -1,0 +1,107 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/produtos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ modoEdicao ? 'Editar Produto' : 'Novo Produto' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else {
+    <form #form="ngForm" (ngSubmit)="salvar(form)">
+      <ion-list>
+        <ion-item>
+          <ion-label position="stacked">Código</ion-label>
+          <ion-input
+            name="codigo"
+            type="text"
+            [(ngModel)]="produto.codigo">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Nome *</ion-label>
+          <ion-input
+            name="nome"
+            type="text"
+            [(ngModel)]="produto.nome"
+            required
+            minlength="3">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Descrição</ion-label>
+          <ion-textarea
+            name="descricao"
+            [(ngModel)]="produto.descricao"
+            autoGrow="true"
+            rows="2">
+          </ion-textarea>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Valor (R$) *</ion-label>
+          <ion-input
+            name="valor"
+            type="number"
+            inputmode="decimal"
+            step="0.01"
+            min="0.01"
+            required>
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Quantidade em Estoque *</ion-label>
+          <ion-input
+            name="quantidadeEstoque"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="1"
+            [(ngModel)]="produto.quantidadeEstoque"
+            required>
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Estoque Mínimo *</ion-label>
+          <ion-input
+            name="estoqueMinimo"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="1"
+            [(ngModel)]="produto.estoqueMinimo"
+            required>
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Situação *</ion-label>
+          <ion-select
+            name="situacao"
+            [(ngModel)]="produto.situacao"
+            required
+            interface="popover">
+            @for (situacao of situacoes; track situacao) {
+              <ion-select-option [value]="situacao">{{ situacao }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      </ion-list>
+
+      <ion-button
+        type="submit"
+        expand="block"
+        class="ion-margin-top"
+        [disabled]="form.invalid || salvando">
+        {{ salvando ? 'Salvando...' : 'Salvar' }}
+      </ion-button>
+    </form>
+  }
+</ion-content>

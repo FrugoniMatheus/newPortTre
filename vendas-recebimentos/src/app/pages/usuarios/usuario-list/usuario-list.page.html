@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Usuários</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar por nome"
+      [(ngModel)]="termoBusca"
+      (ionInput)="onBuscaChange()"
+      debounce="300">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else if (usuarios.length === 0) {
+    <p class="status-message">Nenhum usuário encontrado.</p>
+  } @else {
+    <ion-list>
+      @for (usuario of usuarios; track usuario.id) {
+        <ion-item button detail="false" (click)="editar(usuario)">
+          <ion-label>
+            <h2>{{ usuario.nome }}</h2>
+            <p>{{ usuario.usuario }}</p>
+          </ion-label>
+
+          <ion-badge slot="end" [color]="usuario.situacao === situacaoRegistro.ATIVO ? 'success' : 'medium'">
+            {{ usuario.situacao }}
+          </ion-badge>
+
+          @if (usuario.situacao === situacaoRegistro.ATIVO) {
+            <ion-button
+              slot="end"
+              fill="clear"
+              color="danger"
+              (click)="confirmarInativacao(usuario, $event)"
+              aria-label="Inativar usuário">
+              <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
+            </ion-button>
+          }
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/usuarios/novo" aria-label="Novo usuário">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

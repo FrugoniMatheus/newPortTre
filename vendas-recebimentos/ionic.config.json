@@ -1,0 +1,7 @@
+{
+  "name": "vendas-recebimentos",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

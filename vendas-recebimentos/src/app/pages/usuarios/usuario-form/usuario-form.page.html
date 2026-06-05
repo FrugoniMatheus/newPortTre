@@ -1,0 +1,72 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/usuarios"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ modoEdicao ? 'Editar Usuário' : 'Novo Usuário' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (carregando) {
+    <p class="status-message">Carregando...</p>
+  } @else {
+    <form #form="ngForm" (ngSubmit)="salvar(form)">
+      <ion-list>
+        <ion-item>
+          <ion-label position="stacked">Nome *</ion-label>
+          <ion-input
+            name="nome"
+            type="text"
+            [(ngModel)]="usuario.nome"
+            required
+            minlength="3">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Usuário *</ion-label>
+          <ion-input
+            name="usuario"
+            type="text"
+            [(ngModel)]="usuario.usuario"
+            required
+            minlength="3">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Senha *</ion-label>
+          <ion-input
+            name="senha"
+            type="password"
+            [(ngModel)]="usuario.senha"
+            required
+            minlength="3">
+          </ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Situação *</ion-label>
+          <ion-select
+            name="situacao"
+            [(ngModel)]="usuario.situacao"
+            required
+            interface="popover">
+            @for (situacao of situacoes; track situacao) {
+              <ion-select-option [value]="situacao">{{ situacao }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      </ion-list>
+
+      <ion-button
+        type="submit"
+        expand="block"
+        class="ion-margin-top"
+        [disabled]="form.invalid || salvando">
+        {{ salvando ? 'Salvando...' : 'Salvar' }}
+      </ion-button>
+    </form>
+  }
+</ion-content>
